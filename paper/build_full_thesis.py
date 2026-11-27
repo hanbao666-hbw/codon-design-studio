@@ -13,7 +13,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from docx.enum.section import WD_SECTION
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 HERE = Path(__file__).resolve().parent
@@ -67,6 +71,181 @@ def add_toc(doc) -> None:
     paragraph = doc.add_paragraph()
     paragraph.paragraph_format.line_spacing = 1.5
     set_run(paragraph.add_run("[[TOC]]"), size=12)
+
+
+def vspace(doc, centimeters: float) -> None:
+    paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.line_spacing = Cm(centimeters)
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+
+
+def _cell_bottom_border(cell, size: int = 8) -> None:
+    borders = OxmlElement("w:tcBorders")
+    bottom = OxmlElement("w:bottom")
+    bottom.set(qn("w:val"), "single")
+    bottom.set(qn("w:sz"), str(size))
+    bottom.set(qn("w:space"), "0")
+    bottom.set(qn("w:color"), "000000")
+    borders.append(bottom)
+    cell._tc.get_or_add_tcPr().append(borders)
+
+
+def cover(doc) -> None:
+    """封面：校名、论文题目、学院专业学号姓名等信息。"""
+    section = doc.sections[0]
+    for paragraph in list(section.header.paragraphs):
+        paragraph.text = ""
+    for paragraph in list(section.footer.paragraphs):
+        paragraph.text = ""
+
+    vspace(doc, 1.5)
+    title = doc.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(0)
+    set_run(title.add_run("福  州  大  学"), east_asia=HEAD_FONT, size=28, bold=True)
+
+    vspace(doc, 0.35)
+    subtitle = doc.add_paragraph()
+    subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    subtitle.paragraph_format.space_after = Pt(0)
+    set_run(subtitle.add_run("本科毕业论文（设计）"), east_asia=HEAD_FONT, size=22, bold=True)
+
+    vspace(doc, 3.0)
+    name = doc.add_paragraph()
+    name.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    name.paragraph_format.space_after = Pt(0)
+    name.paragraph_format.line_spacing = 1.5
+    set_run(name.add_run("约束感知的密码子优化算法设计与系统实现"), east_asia=HEAD_FONT, size=20, bold=True)
+
+    vspace(doc, 0.15)
+    english = doc.add_paragraph()
+    english.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    english.paragraph_format.line_spacing = 1.2
+    set_run(english.add_run("Constraint-Aware Codon Optimization: Algorithm Design and System Implementation"),
+            size=12)
+
+    vspace(doc, 3.2)
+    rows = [
+        ("学　　院", "计算机与大数据学院"),
+        ("专　　业", "软件工程"),
+        ("学　　号", "102400116"),
+        ("姓　　名", "黄博文"),
+        ("课程名称", "生物计算"),
+        ("指导教师", ""),
+    ]
+    tbl = doc.add_table(rows=len(rows), cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    twips = [int(width * 567) for width in (3.6, 6.2)]
+    tbl_w = tbl._tbl.tblPr.find(qn("w:tblW"))
+    if tbl_w is not None:
+        tbl_w.set(qn("w:type"), "dxa")
+        tbl_w.set(qn("w:w"), str(sum(twips)))
+    for grid_col, width in zip(tbl._tbl.tblGrid.gridCol_lst, twips):
+        grid_col.set(qn("w:w"), str(width))
+    for row_index, (label, value) in enumerate(rows):
+        row = tbl.rows[row_index]
+        row.height = Cm(1.0)
+        left, right = row.cells
+        left.width = Cm(3.6)
+        right.width = Cm(6.2)
+        left.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        right.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        left_p = left.paragraphs[0]
+        left_p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        left_p.paragraph_format.line_spacing = 1.0
+        set_run(left_p.add_run(label + "："), size=14)
+        right_p = right.paragraphs[0]
+        right_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        right_p.paragraph_format.line_spacing = 1.0
+        set_run(right_p.add_run(value), size=14)
+        _cell_bottom_border(right)
+
+    vspace(doc, 3.6)
+    date = doc.add_paragraph()
+    date.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    set_run(date.add_run("2026 年 12 月"), size=16)
+
+
+def declaration(doc) -> None:
+    """独创性声明，单独一页，不进入目录。"""
+    vspace(doc, 1.6)
+    title = doc.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(24)
+    title.paragraph_format.line_spacing = 1.5
+    set_run(title.add_run("独  创  性  声  明"), east_asia=HEAD_FONT, size=18, bold=True)
+
+    paragraphs = [
+        "本人郑重声明：所呈交的毕业论文（设计）《约束感知的密码子优化算法设计与系统实现》是本人在"
+        "课程学习的基础上独立完成的研究成果。除文中已经注明引用的内容外，本论文不包含任何其他个人"
+        "或集体已经发表或撰写过的作品成果。对本文的研究做出重要贡献的个人和集体，均已在文中以明确"
+        "方式标明。",
+        "本人完全了解学校有关保留、使用毕业论文（设计）的规定，同意学校保留并向国家有关部门或机构"
+        "送交论文的复印件和电子版，允许论文被查阅和借阅。",
+        "本人郑重承诺：本声明内容真实有效，如有不实之处，愿承担相应责任。",
+    ]
+    for text in paragraphs:
+        body(doc, text)
+
+    vspace(doc, 2.0)
+    for text in ("作者签名：黄博文", "2026 年 12 月"):
+        line = doc.add_paragraph()
+        line.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        line.paragraph_format.line_spacing = 1.5
+        line.paragraph_format.space_after = Pt(6)
+        set_run(line.add_run(text), size=12)
+
+
+def acknowledgements(doc) -> None:
+    h1(doc, "致谢")
+    body(doc, "本论文与配套系统是在「生物计算」课程的学习过程中完成的。感谢课程老师在课堂上系统讲解的"
+              "序列分析、算法设计与性能评估方法，这些内容构成了本工作的知识基础；课程对选题开放、"
+              "对实现质量提出要求的安排，也促使我把课堂上的算法真正落成一套可运行、可验证的工具。")
+    body(doc, "感谢开源社区。密码子使用数据来自 Kazusa 密码子使用数据库，酶切位点信息参考 REBASE，"
+              "基准蛋白序列取自 UniProt，这些公开数据让实验得以建立在真实序列之上；Biopython 提供了"
+              "CAI 的交叉验证实现，DNA Chisel 作为对照工具让我能客观判断本文方法的位置。")
+    body(doc, "感谢一起上课的同学在日常讨论中给出的意见，尤其是关于结果可解释性与界面操作顺序的建议。"
+              "感谢家人一直以来的支持，让我可以安心完成课程与项目。")
+    body(doc, "论文与系统仍有不足，例如滑窗 GC 仍由启发式修复、宿主覆盖有限，这些问题已在第 7 章说明。"
+              "文中如有疏漏，责任由本人承担。")
+
+
+def start_body_section(doc) -> None:
+    """从摘要开始新起一节：页眉重新设置，页码从 1 开始。"""
+    new = doc.add_section(WD_SECTION.NEW_PAGE)
+    new.header.is_linked_to_previous = False
+    header = new.header.paragraphs[0]
+    header.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    set_run(header.add_run("福州大学本科毕业论文（设计）"), size=9)
+
+    new.footer.is_linked_to_previous = False
+    footer = new.footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = footer.add_run()
+    for tag, attr, text in [
+        ("w:fldChar", "begin", None),
+        ("w:instrText", None, "PAGE"),
+        ("w:fldChar", "end", None),
+    ]:
+        element = OxmlElement(tag)
+        if attr:
+            element.set(qn("w:fldCharType"), attr)
+        if text:
+            element.set(qn("xml:space"), "preserve")
+            element.text = text
+        run._r.append(element)
+    set_run(run, size=10.5)
+
+    sect_pr = new._sectPr
+    pg_num = OxmlElement("w:pgNumType")
+    pg_num.set(qn("w:start"), "1")
+    cols = sect_pr.find(qn("w:cols"))
+    if cols is not None:
+        cols.addprevious(pg_num)
+    else:
+        sect_pr.append(pg_num)
 
 
 def reference(doc, text: str) -> None:
@@ -561,6 +740,10 @@ def main() -> None:
     doc = setup_document()
     doc.core_properties.title = "约束感知的密码子优化算法设计与系统实现"
 
+    cover(doc)
+    declaration(doc)
+    start_body_section(doc)
+
     abstract(doc)
     abstract_en(doc)
 
@@ -575,6 +758,7 @@ def main() -> None:
     chapter6(doc)
     chapter7(doc)
     references(doc)
+    acknowledgements(doc)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(OUT)
