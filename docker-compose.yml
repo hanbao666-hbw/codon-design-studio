@@ -1,0 +1,7 @@
+services:
+  codonopt:
+    build: .
+    image: codon-design-studio:dev
+    volumes:
+      - ./data:/app/data
+    # 示例：docker compose run --rm codonopt design --host ecoli_k12 --protein MKTAY

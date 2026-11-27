@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codonopt"
+version = "0.1.0"
+description = "Codon Design Studio - constraint-aware codon optimization for heterologous expression"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Codon Design Studio Contributors" }]
+keywords = ["bioinformatics", "codon-optimization", "synthetic-biology"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "biopython>=1.84", "ruff>=0.6"]
+
+[project.scripts]
+codonopt = "codonopt.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["codonopt*"]
+
+[tool.setuptools.package-data]
+codonopt = ["data/codon_usage/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
