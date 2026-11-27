@@ -1,0 +1,67 @@
+{
+  "n_proteins": 50,
+  "mean_length": 292.7,
+  "min_length": 121,
+  "max_length": 575,
+  "case": {
+    "accession": "P00509",
+    "length_aa": 396,
+    "nt_length": 1191,
+    "cai_ours": 0.9462076307460273,
+    "cai_unconstrained": 1.0,
+    "gc_ours": 0.5675902602854744,
+    "gc_unconstrained": 0.5785054575986566,
+    "windows_total": 1132,
+    "windows_outside_unconstrained": 65
+  },
+  "tools": {
+    "unconstrained": {
+      "label": "无约束上界",
+      "cai_mean": 1.0,
+      "cai_sd": 0.0,
+      "cai_min": 1.0,
+      "cai_max": 1.0,
+      "gc_mean": 0.5758,
+      "violations_mean": 44.06,
+      "hits_mean": 3.82,
+      "feasible_rate": 0.0,
+      "runtime_mean": 0.2
+    },
+    "dp_only": {
+      "label": "精确 DP",
+      "cai_mean": 0.9839,
+      "cai_sd": 0.0073,
+      "cai_min": 0.9629,
+      "cai_max": 0.9941,
+      "gc_mean": 0.5784,
+      "violations_mean": 36.46,
+      "hits_mean": 0.02,
+      "feasible_rate": 0.18,
+      "runtime_mean": 5.8
+    },
+    "ours": {
+      "label": "本文方法",
+      "cai_mean": 0.9663,
+      "cai_sd": 0.02,
+      "cai_min": 0.9121,
+      "cai_max": 0.9907,
+      "gc_mean": 0.5698,
+      "violations_mean": 0.0,
+      "hits_mean": 0.0,
+      "feasible_rate": 1.0,
+      "runtime_mean": 140.6
+    },
+    "dnachisel": {
+      "label": "DNA Chisel",
+      "cai_mean": 0.9633,
+      "cai_sd": 0.0215,
+      "cai_min": 0.8919,
+      "cai_max": 0.992,
+      "gc_mean": 0.5691,
+      "violations_mean": 0.0,
+      "hits_mean": 0.0,
+      "feasible_rate": 1.0,
+      "runtime_mean": 27.4
+    }
+  }
+}
