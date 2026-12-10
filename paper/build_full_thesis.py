@@ -1,4 +1,4 @@
-"""生成完整毕业论文：摘要、目录、第 1–7 章、参考文献。
+"""生成完整课程论文：摘要、目录、第 1–7 章、参考文献。
 
 第 4、6 章复用 ``build_thesis.py`` 中的函数，保证与单独交付时完全一致。
 
@@ -40,7 +40,7 @@ from build_thesis import (  # noqa: E402
     table,
 )
 
-OUT = HERE / "福州大学本科毕业论文_密码子优化.docx"
+OUT = HERE / "福州大学课程论文_密码子优化.docx"
 
 
 # ------------------------------------------------------------------ 前置部分
@@ -109,7 +109,7 @@ def cover(doc) -> None:
     subtitle = doc.add_paragraph()
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
     subtitle.paragraph_format.space_after = Pt(0)
-    set_run(subtitle.add_run("本科毕业论文（设计）"), east_asia=HEAD_FONT, size=22, bold=True)
+    set_run(subtitle.add_run("课  程  论  文"), east_asia=HEAD_FONT, size=22, bold=True)
 
     vspace(doc, 3.0)
     name = doc.add_paragraph()
@@ -178,11 +178,11 @@ def declaration(doc) -> None:
     set_run(title.add_run("独  创  性  声  明"), east_asia=HEAD_FONT, size=18, bold=True)
 
     paragraphs = [
-        "本人郑重声明：所呈交的毕业论文（设计）《约束感知的密码子优化算法设计与系统实现》是本人在"
+        "本人郑重声明：所呈交的课程论文《约束感知的密码子优化算法设计与系统实现》是本人在"
         "课程学习的基础上独立完成的研究成果。除文中已经注明引用的内容外，本论文不包含任何其他个人"
         "或集体已经发表或撰写过的作品成果。对本文的研究做出重要贡献的个人和集体，均已在文中以明确"
         "方式标明。",
-        "本人完全了解学校有关保留、使用毕业论文（设计）的规定，同意学校保留并向国家有关部门或机构"
+        "本人完全了解学校有关保留、使用课程论文的规定，同意学校保留并向国家有关部门或机构"
         "送交论文的复印件和电子版，允许论文被查阅和借阅。",
         "本人郑重承诺：本声明内容真实有效，如有不实之处，愿承担相应责任。",
     ]
@@ -218,7 +218,7 @@ def start_body_section(doc) -> None:
     new.header.is_linked_to_previous = False
     header = new.header.paragraphs[0]
     header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(header.add_run("福州大学本科毕业论文（设计）"), size=9)
+    set_run(header.add_run("福州大学课程论文"), size=9)
 
     new.footer.is_linked_to_previous = False
     footer = new.footer.paragraphs[0]

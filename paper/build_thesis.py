@@ -1,4 +1,4 @@
-"""生成第 4、6 章的 Word 文档（福州大学本科毕业论文排版惯例）。
+"""生成第 4、6 章的 Word 文档（福州大学课程论文排版惯例）。
 
 用法：
     python paper/build_thesis.py
@@ -78,7 +78,7 @@ def setup_document() -> Document:
     # 页眉
     header = section.header.paragraphs[0]
     header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_run(header.add_run("福州大学本科毕业论文（设计）"), size=9)
+    set_run(header.add_run("福州大学课程论文"), size=9)
     # 页脚页码
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER

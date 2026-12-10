@@ -15,7 +15,7 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt
 
-DEFAULT = Path(__file__).resolve().parent / "福州大学本科毕业论文_密码子优化.docx"
+DEFAULT = Path(__file__).resolve().parent / "福州大学课程论文_密码子优化.docx"
 
 
 def main() -> None:
