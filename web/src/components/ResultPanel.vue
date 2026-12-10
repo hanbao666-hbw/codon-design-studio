@@ -202,22 +202,28 @@ function downloadFasta() {
       <button class="btn" type="button" :disabled="!sample" @click="emit('sample')">
         载入示例蛋白
       </button>
+      <ol class="empty-steps" aria-label="求解流程">
+        <li><span>01</span>序列输入</li>
+        <li><span>02</span>精确 DP</li>
+        <li><span>03</span>退火修复 GC</li>
+        <li><span>04</span>独立校验</li>
+      </ol>
     </div>
 
     <!-- 结果 -->
     <div v-else class="result-body">
       <div class="metrics">
-        <div class="metric" :class="caiLevel">
+        <div class="metric" :class="caiLevel" :style="{ '--i': 0 }">
           <span class="metric-label">CAI <em>密码子适应指数</em></span>
           <div class="metric-value">{{ Number(result.cai).toFixed(3) }}</div>
         </div>
-        <div class="metric" :class="gcLevel">
+        <div class="metric" :class="gcLevel" :style="{ '--i': 1 }">
           <span class="metric-label">GC <em>全局含量</em></span>
           <div class="metric-value">
             {{ (Number(result.gc) * 100).toFixed(1) }}<span class="metric-unit">%</span>
           </div>
         </div>
-        <div class="metric" :class="violationLevel">
+        <div class="metric" :class="violationLevel" :style="{ '--i': 2 }">
           <span class="metric-label">违规 <em>约束冲突</em></span>
           <div class="metric-value">
             {{ violations.length }}<span class="metric-unit">项</span>
@@ -287,8 +293,21 @@ function downloadFasta() {
       </div>
 
       <div class="result-actions">
-        <button class="btn" type="button" @click="copyFasta">复制 FASTA</button>
-        <button class="btn" type="button" @click="downloadFasta">下载 FASTA</button>
+        <button class="btn" type="button" @click="copyFasta">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5.6" y="5.6" width="7.6" height="7.6" rx="1.3" />
+            <path d="M10.6 5.6V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.3c0 .8.6 1.4 1.4 1.4h1.7" />
+          </svg>
+          复制 FASTA
+        </button>
+        <button class="btn" type="button" @click="downloadFasta">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.6v7.1" />
+            <path d="M5.1 6.9 8 9.8l2.9-2.9" />
+            <path d="M2.9 11.1v1.2c0 .9.7 1.5 1.5 1.5h7.2c.9 0 1.5-.7 1.5-1.5v-1.2" />
+          </svg>
+          下载 FASTA
+        </button>
       </div>
     </div>
   </section>
