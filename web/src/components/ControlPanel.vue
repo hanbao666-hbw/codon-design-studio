@@ -374,8 +374,9 @@ function loadSample() {
     </div>
 
     <div class="submit-bar">
-      <button class="btn btn-primary" type="submit" :disabled="loading">
-        {{ loading ? '求解中…' : '开始设计' }}
+      <button class="btn btn-primary" type="submit" :disabled="loading" :aria-busy="loading">
+        <span v-if="loading" class="spinner" aria-hidden="true"></span>
+        {{ loading ? '正在求解…' : '开始设计' }}
       </button>
       <p class="submit-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 运行，<kbd>Esc</kbd> 关闭历史面板</p>
       <p v-if="error" class="alert" role="alert">{{ error }}</p>

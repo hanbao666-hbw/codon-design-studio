@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -11,15 +11,51 @@ const props = defineProps({
 const emit = defineEmits(['select', 'close'])
 
 const closeButton = ref(null)
+const drawer = ref(null)
+let previousOverflow = ''
+
+function focusableElements() {
+  if (!drawer.value) return []
+  return [...drawer.value.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
+    (element) => !element.disabled && element.offsetParent !== null
+  )
+}
+
+function trapFocus(event) {
+  if (event.key !== 'Tab') return
+  const nodes = focusableElements()
+  if (!nodes.length) return
+  const first = nodes[0]
+  const last = nodes[nodes.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 
 watch(
   () => props.open,
   async (open) => {
-    if (!open) return
-    await nextTick()
-    closeButton.value?.focus()
+    if (open) {
+      previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      document.addEventListener('keydown', trapFocus)
+      await nextTick()
+      closeButton.value?.focus()
+    } else {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', trapFocus)
+    }
   }
 )
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', trapFocus)
+  document.body.style.overflow = previousOverflow
+})
 
 function hostName(key) {
   return props.hosts.find((item) => item.key === key)?.label || key || '未知宿主'
@@ -56,6 +92,7 @@ function labelFor(item) {
   <div v-if="open" class="drawer-layer">
     <div class="drawer-scrim" @click="emit('close')"></div>
     <aside
+      ref="drawer"
       class="drawer"
       role="dialog"
       aria-modal="true"

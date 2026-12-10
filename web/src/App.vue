@@ -31,6 +31,7 @@ const historyOpen = ref(false)
 const loading = ref(false)
 const error = ref('')
 const toast = ref('')
+const serviceStatus = ref('checking')
 
 let toastTimer = null
 
@@ -40,6 +41,20 @@ const hostLabel = computed(
 const hostWeights = computed(
   () => hosts.value.find((item) => item.key === result.value?.host)?.weights || {}
 )
+const serviceText = computed(
+  () => ({ checking: '服务检测中', online: '服务在线', offline: '服务离线' })[serviceStatus.value]
+)
+
+async function checkService() {
+  try {
+    const response = await fetch('/api/health', { cache: 'no-store' })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const data = await response.json()
+    serviceStatus.value = data.status === 'ok' ? 'online' : 'offline'
+  } catch {
+    serviceStatus.value = 'offline'
+  }
+}
 
 function showToast(message) {
   toast.value = message
@@ -87,6 +102,7 @@ async function runDesign() {
     await loadHistory()
     showToast(`设计完成：CAI ${Number(result.value.cai).toFixed(3)}`)
   } catch (err) {
+    serviceStatus.value = err.status ? 'online' : 'offline'
     error.value = err.kind === 'infeasible' ? `约束不可行：${err.message}` : err.message
   } finally {
     loading.value = false
@@ -137,6 +153,7 @@ function onKeydown(event) {
 onMounted(() => {
   loadHosts()
   loadHistory()
+  checkService()
   window.addEventListener('keydown', onKeydown)
 })
 
@@ -157,6 +174,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="topbar-actions">
+        <span
+          class="status-pill"
+          :class="`is-${serviceStatus}`"
+          role="status"
+          :title="serviceStatus === 'online' ? '后端 /api/health 返回正常' : '未能从 /api/health 获取正常响应'"
+        >
+          <span class="dot" aria-hidden="true"></span>{{ serviceText }}
+        </span>
         <span class="version" title="项目版本">v{{ version }}</span>
         <button
           class="btn btn-subtle"
@@ -165,6 +190,11 @@ onBeforeUnmount(() => {
           aria-haspopup="dialog"
           @click="historyOpen = true"
         >
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.6 8a5.4 5.4 0 1 1 1.7 3.9" />
+            <path d="M2.2 12.2V8.9h3.3" />
+            <path d="M8 5.4V8l1.8 1.2" />
+          </svg>
           历史记录
           <span class="count-pill">{{ history.length }}</span>
         </button>
