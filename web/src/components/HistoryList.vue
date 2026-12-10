@@ -1,30 +1,106 @@
 <script setup>
-defineProps({
-  items: { type: Array, default: () => [] }
+import { nextTick, ref, watch } from 'vue'
+
+const props = defineProps({
+  items: { type: Array, default: () => [] },
+  hosts: { type: Array, default: () => [] },
+  open: { type: Boolean, default: false },
+  error: { type: String, default: '' }
 })
 
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'close'])
+
+const closeButton = ref(null)
+
+watch(
+  () => props.open,
+  async (open) => {
+    if (!open) return
+    await nextTick()
+    closeButton.value?.focus()
+  }
+)
+
+function hostName(key) {
+  return props.hosts.find((item) => item.key === key)?.label || key || '未知宿主'
+}
+
+function numberOrNull(value) {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function fmtCai(value) {
+  const parsed = numberOrNull(value)
+  return parsed === null ? '—' : parsed.toFixed(3)
+}
+
+function fmtGc(value) {
+  const parsed = numberOrNull(value)
+  return parsed === null ? '—' : `${(parsed * 100).toFixed(1)}%`
+}
+
+function fmtTime(value) {
+  if (!value) return '时间未知'
+  return String(value).replace('T', ' ').slice(0, 16)
+}
+
+function labelFor(item) {
+  return `记录 ${item.id}，宿主 ${hostName(item.host)}，CAI ${fmtCai(item.cai)}，GC ${fmtGc(item.gc)}，${
+    item.feasible ? '满足约束' : '存在违规'
+  }，点击载入`
+}
 </script>
 
 <template>
-  <section class="panel history">
-    <div class="panel-head">
-      <h2>最近设计</h2>
-      <span class="count">{{ items.length }} 条</span>
-    </div>
-    <p v-if="!items.length" class="empty-line">暂无历史记录</p>
-    <ul v-else class="rows">
-      <li v-for="item in items" :key="item.id" @click="emit('select', item.id)">
-        <span class="id">#{{ item.id }}</span>
-        <span class="host">{{ item.host }}</span>
-        <span class="stat">CAI {{ item.cai.toFixed(3) }}</span>
-        <span class="stat">GC {{ (item.gc * 100).toFixed(1) }}%</span>
-        <span class="stat">{{ item.nt_length }} nt</span>
-        <span class="flag" :class="item.feasible ? 'ok' : 'bad'">
-          {{ item.feasible ? '满足' : '违规' }}
-        </span>
-        <span class="time">{{ item.created_at }}</span>
-      </li>
-    </ul>
-  </section>
+  <div v-if="open" class="drawer-layer">
+    <div class="drawer-scrim" @click="emit('close')"></div>
+    <aside
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="history-title"
+    >
+      <div class="drawer-head">
+        <div>
+          <h2 id="history-title">最近设计</h2>
+          <p>{{ items.length }} 条记录 · 点击可载入并重新校验</p>
+        </div>
+        <button
+          ref="closeButton"
+          class="btn btn-icon"
+          type="button"
+          aria-label="关闭历史记录"
+          @click="emit('close')"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <p v-if="error" class="alert" role="alert">{{ error }}</p>
+        <p v-else-if="!items.length" class="drawer-empty">
+          暂无历史记录。完成一次设计后，结果会保存在本机 SQLite 中。
+        </p>
+        <ul v-else class="history-list">
+          <li v-for="item in items" :key="item.id" class="history-item">
+            <button class="history-row" type="button" :aria-label="labelFor(item)" @click="emit('select', item.id)">
+              <span class="history-id">#{{ item.id }}</span>
+              <span class="history-host">{{ hostName(item.host) }}</span>
+              <span class="history-stat">CAI <b>{{ fmtCai(item.cai) }}</b></span>
+              <span class="history-stat">GC <b>{{ fmtGc(item.gc) }}</b></span>
+              <span class="history-flag" :class="item.feasible ? 'is-success' : 'is-danger'">
+                {{ item.feasible ? '满足' : '违规' }}
+              </span>
+              <span class="history-time">
+                {{ item.nt_length ?? '—' }} nt · {{ fmtTime(item.created_at) }}
+              </span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <p class="drawer-note">记录仅保存在本机，最多显示最近 20 条。</p>
+    </aside>
+  </div>
 </template>
