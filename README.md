@@ -23,7 +23,7 @@ Codon Design Studio 是一个命令行优先的工具，算法内核与 Web 层�
 - 约束：全局 GC、滑窗 GC、同聚物、30 种常用 II 型酶切位点、内部 SD 序列
 - 输出：CDS、CAI、GC、逐窗口曲线、违规清单、GenBank/FASTA
 - 可复现：固定随机种子位级一致
-- 可解释：约束冲突时给出最小放宽建议（Python API 层）
+- 可解释：不可行时返回具体冲突项，并提示可放宽的约束
 - Web 工作台：序列输入 → 约束配置 → 求解 → 可视化 → 导出 → 历史回看
 
 ## 快速开始
@@ -79,6 +79,13 @@ python -m server          # http://127.0.0.1:5050
 开发模式：后端 `python -m server`，前端 `cd web && npm run dev`（5173 端口，自动代理 `/api` 到 5050）。
 
 详细用法、参数说明与 REST API 示例见 [docs/USAGE.md](docs/USAGE.md)。
+
+## 课程论文
+
+配套课程论文《约束感知的密码子优化算法设计与系统实现》完整记录了约束分类、精确 DP、退火修复与对比实验的设计过程：
+
+- [福州大学课程论文_密码子优化.docx](paper/福州大学课程论文_密码子优化.docx)（含封面与独创性声明）
+- 论文图表与数据：[paper/make_figures.py](paper/make_figures.py)、[paper/stats.json](paper/stats.json)
 
 ## 对比实验结果
 
@@ -148,4 +155,4 @@ ruff check codonopt server tests
 
 - 密码子使用频率：Kazusa Codon Usage Database
 - 基准蛋白：UniProt（reviewed，*E. coli* K-12）
-- 代码 MIT，文档 CC-BY-4.0
+- 代码与文档统一按 MIT 许可发布，详见 [LICENSE](LICENSE)
